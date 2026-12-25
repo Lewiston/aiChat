@@ -94,8 +94,13 @@ export const ChatDisplay = ({ clicked }: { clicked: boolean }) => {
   const [conversation, setConversation] = useState([]);
 
   async function getMessages() {
-    const data = await fetchMessages();
-    setConversation(data);
+    try {
+      const data = await fetchMessages();
+      setConversation(data);
+    } catch (err) {
+      // Keep the chat as it was; the input form shows errors from sending.
+      console.error(err);
+    }
   }
 
   useEffect(() => {
