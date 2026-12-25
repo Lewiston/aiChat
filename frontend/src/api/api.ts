@@ -1,57 +1,38 @@
-const render = import.meta.env.VITE_RENDER;
-// const localhost = import.meta.env.VITE_LOCALHOST;
+// The backend's address: set VITE_API_URL in Vercel (or in frontend/.env for local dev,
+// e.g. VITE_API_URL=http://localhost:5000).
+const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
+// The backend answers errors with { "error": "..." }; turn that into a thrown Error.
+async function errorFrom(response: Response): Promise<Error> {
+  try {
+    const body = await response.json();
+    if (body?.error) return new Error(body.error);
+  } catch {
+    // Not JSON: fall through to a generic message.
+  }
+  return new Error("Something went wrong. Please try again.");
+}
 
 // Fetch all messages from the backend
 export async function fetchMessages() {
-  const response = await fetch(`${render}/api/messages`);
-  const data = await response.json();
-  return data;
+  const response = await fetch(`${API_URL}/api/messages`);
+  if (!response.ok) throw await errorFrom(response);
+  return response.json();
 }
 
-// Function to add a note
-export async function addMessage(userInput: string) {
-  const newMessage = { sender: "user", message: userInput };
-
-  try {
-    await fetch(`${render}/api/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newMessage),
-    });
-    console.log("Message added!");
-  } catch (err) {
-    // Handling error messages
-    console.log(err);
-    alert("Adding failed");
-  }
-}
-
-// Function to add a note
-export async function aiMessage(aiInput: string) {
-  const newMessage = { sender: "bot", message: aiInput };
-
-  try {
-    await fetch(`${render}/api/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newMessage),
-    });
-    console.log("Message added!");
-  } catch (err) {
-    // Handling error messages
-    console.log(err);
-    alert("AI message failed");
-  }
-}
-// End of function to add note
-
-// Delete api
-
-export async function clearChat() {
-  await fetch(`${render}/api/messages`, {
-    method: "DELETE",
+// Send a message; the backend asks Gemini and saves both the message and the reply.
+export async function sendMessage(userInput: string) {
+  const response = await fetch(`${API_URL}/api/messages`, {
+    method: "POST",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: userInput }),
   });
+  if (!response.ok) throw await errorFrom(response);
+  return response.json();
 }
 
-// Delete api
+// Delete every message
+export async function clearChat() {
+  const response = await fetch(`${API_URL}/api/messages`, { method: "DELETE" });
+  if (!response.ok) throw await errorFrom(response);
+}
