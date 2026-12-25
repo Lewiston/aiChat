@@ -15,7 +15,8 @@ load_dotenv()
 MAX_MESSAGE_LENGTH = 2000
 # Site-wide cap on chat messages a day, so many visitors together can't use up the Gemini quota.
 CHAT_GLOBAL_PER_DAY = int(os.getenv("CHAT_GLOBAL_PER_DAY", "200"))
-GEMINI_MODEL = "gemini-2.5-flash"
+# gemini-2.5-flash is closed to new API keys; override with the GEMINI_MODEL env var if Google retires this one.
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 app = Flask(__name__)
 # Only the deployed frontend (and local dev) may call the API from a browser.

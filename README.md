@@ -151,7 +151,7 @@ Backend (`backend/.env` locally, project settings on Vercel):
 - `GEMINI_API_KEY`: Google Gemini key. Server only: never put it in a `VITE_` variable, those end up in the browser.
 - `FRONTEND_ORIGIN`: the frontend's URL, allowed by CORS (`http://localhost:5173` is always allowed).
 - `RATE_LIMIT_SALT`: any random string; salts the IP hashes.
-- Optional: `RATE_LIMIT_PER_DAY` (default 10), `CHAT_GLOBAL_PER_DAY` (default 200).
+- Optional: `RATE_LIMIT_PER_DAY` (default 10), `CHAT_GLOBAL_PER_DAY` (default 200), `GEMINI_MODEL` (default `gemini-3.5-flash-lite`).
 
 Frontend (`frontend/.env` locally):
 
