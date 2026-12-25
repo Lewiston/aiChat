@@ -131,13 +131,43 @@ npm run dev
 
 ## API Endpoints
 
-This project contains a simple API client at `src/api/api.ts` (frontend) and server handlers in `backend/app.py`.
+All routes are in `backend/app.py`; the frontend calls them from `src/api/api.ts`.
 
-Common endpoints (adjust for the actual implementation in `backend/app.py`):
+- `GET /api/messages`: every message, oldest first.
+- `POST /api/messages` with `{ "message": "..." }`: saves the message, asks Gemini on the server, saves the reply and
+  returns `{ "user": {...}, "bot": {...} }`. Messages are 1 to 2,000 characters.
+- `DELETE /api/messages`: clears the chat.
 
-- `POST /chat` — send a message payload `{ "message": "..." }` and receive a response `{ "reply": "..." }`.
+Writes (`POST`, `DELETE`) are limited to 10 per visitor per day, and the bot answers at most 200 messages a day in
+total. Over a limit the API returns `429` with `{ "error": "..." }` and a `Retry-After` header (seconds until
+midnight UTC). Counts live in the `rate_limits` table, keyed by a salted hash of the visitor's IP.
 
-Inspect `src/api/api.ts` and `backend/app.py` for exact request shapes and any additional routes.
+## Environment variables
+
+Backend (`backend/.env` locally, project settings on Vercel):
+
+- `DATABASE_URL`: Postgres connection string (set automatically when a Neon database is connected on Vercel).
+  `DB_URI` still works locally.
+- `GEMINI_API_KEY`: Google Gemini key. Server only: never put it in a `VITE_` variable, those end up in the browser.
+- `FRONTEND_ORIGIN`: the frontend's URL, allowed by CORS (`http://localhost:5173` is always allowed).
+- `RATE_LIMIT_SALT`: any random string; salts the IP hashes.
+- Optional: `RATE_LIMIT_PER_DAY` (default 10), `CHAT_GLOBAL_PER_DAY` (default 200).
+
+Frontend (`frontend/.env` locally):
+
+- `VITE_API_URL`: the backend's URL, e.g. `http://localhost:5000`.
+
+Backend tests: `pip install pytest`, then `pytest` in `backend/` (uses a temporary SQLite file and a fake Gemini).
+
+## Deploy on Vercel
+
+Two Vercel projects from this repo:
+
+- **Backend**: root directory `backend`, framework Flask (found from `app.py`). Connect a Neon database
+  (Storage → Neon) and add `GEMINI_API_KEY`, `FRONTEND_ORIGIN` and `RATE_LIMIT_SALT`. Tables are created on start-up.
+- **Frontend**: root directory `frontend`, framework Vite, with `VITE_API_URL` set to the backend's URL.
+
+Pushing to `main` deploys both.
 
 ## Project Structure
 
